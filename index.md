@@ -35,6 +35,8 @@ Every step has the same shape: **what we do**, **the command**, and **what you s
 
 All account numbers, public IP addresses and resource names in the outputs below are examples. Yours will be different.
 
+The screenshots come from my own lab. I masked the account number, the public addresses and the AWS identifiers. The red boxes show what to look at.
+
 ## Part 1: The basics
 
 ### What we build
@@ -230,6 +232,10 @@ Plan: 29 to add, 0 to change, 0 to destroy.
 
 Make a habit of reading this line every time. Here, nothing is changed and nothing is destroyed, so it is safe to continue.
 
+<a class="shot" href="images/01-plan-list.jpg"><img src="images/01-plan-list.jpg" alt="Terraform plan listing the resources that will be created" style="width:85%" loading="lazy"></a>
+
+*Terraform lists every object it is going to create.*
+
 ### Step 3.4: Create it
 
 ```bash
@@ -237,6 +243,44 @@ terraform apply
 ```
 
 Read the `Plan:` line again, then type `yes`. The cluster takes around 10 minutes, and many lines saying `Still creating...` are normal.
+
+<a class="shot" href="images/02-plan-yes.jpg"><img src="images/02-plan-yes.jpg" alt="Terraform apply: plan line and yes" style="width:75%" loading="lazy"></a>
+
+*Check the plan line, then type yes. My screenshot says 26 because I took it before adding the three resources of step 3.2.*
+
+<a class="shot" href="images/03-still-creating.jpg"><img src="images/03-still-creating.jpg" alt="Terraform shows Still creating" style="width:62%" loading="lazy"></a>
+
+*While the cluster is being created, Terraform prints a line every 10 seconds.*
+
+You can follow the creation in the AWS console: search for **EKS**, then open **Clusters**.
+
+<a class="shot" href="images/04-eks-creating.jpg"><img src="images/04-eks-creating.jpg" alt="EKS console: cluster demo-eks, status Creating" style="width:78%" loading="lazy"></a>
+
+*The cluster exists, with the status Creating.*
+
+When Terraform finishes, it prints `Apply complete!` in green:
+
+<a class="shot" href="images/06-apply-complete.jpg"><img src="images/06-apply-complete.jpg" alt="Terraform: Apply complete, 26 added" style="width:75%" loading="lazy"></a>
+
+*No error, and nothing destroyed.*
+
+The cluster is now `Active` in the console:
+
+<a class="shot" href="images/07-eks-active.jpg"><img src="images/07-eks-active.jpg" alt="EKS console: cluster demo-eks, status Active" style="width:100%" loading="lazy"></a>
+
+*EKS, Clusters, demo-eks.*
+
+Terraform also created the three machines. Look in **EC2**, then **Instances**:
+
+<a class="shot" href="images/08-ec2.jpg"><img src="images/08-ec2.jpg" alt="EC2 console: three worker-node instances running" style="width:100%" loading="lazy"></a>
+
+*Three t3.medium machines, one in each zone.*
+
+And the permissions, in **IAM**, then **Roles**:
+
+<a class="shot" href="images/05-iam-role.jpg"><img src="images/05-iam-role.jpg" alt="IAM console: role eksClusterRole" style="width:100%" loading="lazy"></a>
+
+*The role that allows EKS to work in your account.*
 
 ### Step 3.5: Check the cluster
 
@@ -249,12 +293,9 @@ kubectl get nodes
 
 You should see three machines, all `Ready`:
 
-```text
-NAME                           STATUS   ROLES    AGE   VERSION
-ip-172-31-0-10.ec2.internal    Ready    <none>   5m    v1.37.4-eks-xxxxxxx
-ip-172-31-16-10.ec2.internal   Ready    <none>   5m    v1.37.4-eks-xxxxxxx
-ip-172-31-32-10.ec2.internal   Ready    <none>   5m    v1.37.4-eks-xxxxxxx
-```
+<a class="shot" href="images/09-nodes-ready.jpg"><img src="images/09-nodes-ready.jpg" alt="kubectl get nodes: three nodes Ready" style="width:75%" loading="lazy"></a>
+
+*A node name contains its private IP address, so your names will be different.*
 
 Now check that Kubernetes can create disks:
 
@@ -264,13 +305,21 @@ kubectl get storageclass
 
 `ebs-csi-default-sc` must be marked `(default)`:
 
-```text
-NAME                           PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE
-ebs-csi-default-sc (default)   ebs.csi.aws.com         Delete          WaitForFirstConsumer
-gp2                            kubernetes.io/aws-ebs   Delete          WaitForFirstConsumer
-```
+<a class="shot" href="images/12-storageclass.jpg"><img src="images/12-storageclass.jpg" alt="kubectl get storageclass: ebs-csi-default-sc is the default" style="width:100%" loading="lazy"></a>
 
-You can also look in the AWS console: **EKS**, then **demo-eks**, then **Compute**. You see three nodes, but **Node groups (0)**. This is normal: our own Auto Scaling group manages the machines, not EKS. They are called *self-managed nodes*.
+*The first line is the one our database will use.*
+
+The add-on that creates the disks is also visible in the console: **EKS**, **demo-eks**, **Add-ons**.
+
+<a class="shot" href="images/11-addon.jpg"><img src="images/11-addon.jpg" alt="EKS console: Amazon EBS CSI Driver add-on, Active" style="width:100%" loading="lazy"></a>
+
+*The EBS CSI driver is Active.*
+
+Now open **Compute** in the same menu. You see three nodes, but **Node groups (0)**. This is normal: our own Auto Scaling group manages the machines, not EKS. They are called *self-managed nodes*.
+
+<a class="shot" href="images/10-nodes-console.jpg"><img src="images/10-nodes-console.jpg" alt="EKS console: three nodes Ready, zero node groups" style="width:100%" loading="lazy"></a>
+
+*Three nodes Ready, and no node group.*
 
 ## Part 4: Deploy the voting app
 
@@ -466,20 +515,10 @@ How the pieces are linked:
 
 ```bash
 kubectl apply -f ~/vote-app.yaml
-kubectl get pods -n vote
+kubectl get pods -n vote -o wide
 ```
 
-After about a minute, you should see six pods, all `Running` and `1/1`. The end of each name is random:
-
-```text
-NAME                 READY   STATUS    RESTARTS   AGE
-db-0                 1/1     Running   0          50s
-redis-xxxxx          1/1     Running   0          50s
-vote-aaaaa           1/1     Running   0          50s
-vote-bbbbb           1/1     Running   0          50s
-vote-ccccc           1/1     Running   0          50s
-worker-xxxxx         1/1     Running   0          50s
-```
+After about a minute, you should see six pods, all `Running` and `1/1`. The end of each name is random. `-o wide` also shows on which node each pod runs.
 
 Check that the components talk to each other:
 
@@ -487,12 +526,9 @@ Check that the components talk to each other:
 kubectl logs -n vote deploy/worker --tail=5
 ```
 
-```text
-Waiting for db
-Connected to db
-Connecting to redis
-Found redis at 10.100.0.20
-```
+<a class="shot" href="images/13-pods-terminal.jpg"><img src="images/13-pods-terminal.jpg" alt="Six pods Running, and the worker logs" style="width:100%" loading="lazy"></a>
+
+*The six pods, then the worker logs.*
 
 `Waiting for db` is normal at the start: the worker is faster than the database. What matters is `Connected to db` and `Found redis`.
 
@@ -503,6 +539,16 @@ kubectl get pvc,svc -n vote
 ```
 
 The disk `data-db-0` must be `Bound`, and the service `vote` must show `80:30080/TCP`.
+
+<a class="shot" href="images/14-pvc-svc.jpg"><img src="images/14-pvc-svc.jpg" alt="kubectl get pvc and svc: disk Bound, vote on port 30080" style="width:100%" loading="lazy"></a>
+
+*The disk is Bound, and only the service vote has a NodePort.*
+
+The same pods in the console: **EKS**, **demo-eks**, **Resources**, **Pods**, then filter on the namespace `vote`.
+
+<a class="shot" href="images/15-pods-console.jpg"><img src="images/15-pods-console.jpg" alt="EKS console: pods of the namespace vote, Running" style="width:100%" loading="lazy"></a>
+
+*The pods of the voting app. The list continues below.*
 
 ### Step 4.5: Open the website
 
@@ -516,13 +562,15 @@ done
 
 You should see three addresses, each with the code `200`, which means "OK":
 
-```text
-http://203.0.113.10:30080 -> 200
-http://203.0.113.20:30080 -> 200
-http://203.0.113.30:30080 -> 200
-```
+<a class="shot" href="images/16-urls.jpg"><img src="images/16-urls.jpg" alt="Three addresses answer with code 200" style="width:55%" loading="lazy"></a>
+
+*The addresses in this screenshot are replaced with examples.*
 
 Open one of **your** addresses in your browser, with `http://` and not `https://`. The **Cats vs Dogs** page appears. Your cluster works.
+
+<a class="shot" href="images/17-vote-page.jpg"><img src="images/17-vote-page.jpg" alt="The voting page: Cats or Dogs" style="width:55%" loading="lazy"></a>
+
+*The voting page. Click Cats or Dogs to vote.*
 
 ## Part 5: Understand the network
 
@@ -542,6 +590,12 @@ You will meet three families of addresses:
 | `10.100.x.x` | Kubernetes Services | Inside the cluster only. They are virtual |
 | Public IP | Nodes | The Internet, on the ports you opened |
 
+In the AWS console, open **VPC**, then **Your VPCs**, click your VPC, and look at the **Resource map**. It draws the links between your subnets and your route table:
+
+<a class="shot" href="images/18-vpc-map.jpg"><img src="images/18-vpc-map.jpg" alt="VPC console: resource map with subnets and route table" style="width:100%" loading="lazy"></a>
+
+*One VPC, one subnet per zone, one route table for all of them.*
+
 To see your own subnets and routes:
 
 ```bash
@@ -549,6 +603,10 @@ VPC=$(aws eks describe-cluster --name demo-eks --query cluster.resourcesVpcConfi
 aws ec2 describe-subnets --filters Name=vpc-id,Values=$VPC --query 'Subnets[].[AvailabilityZone,CidrBlock]' --output table
 aws ec2 describe-route-tables --filters Name=vpc-id,Values=$VPC --query 'RouteTables[].Routes[].[DestinationCidrBlock,GatewayId]' --output table
 ```
+
+<a class="shot" href="images/19-routes.jpg"><img src="images/19-routes.jpg" alt="List of subnets and the two routes" style="width:65%" loading="lazy"></a>
+
+*The same information in the terminal, in a shorter format. The two routes are in the red box.*
 
 The route table has two lines to remember: `172.31.0.0/16` goes to `local`, so the subnets can reach each other, and `0.0.0.0/0` goes to the Internet gateway (`igw-...`).
 
@@ -577,6 +635,10 @@ cd ~/eks-lab/eks
 terraform destroy
 ```
 
+<a class="shot" href="images/20-destroy.jpg"><img src="images/20-destroy.jpg" alt="Terraform destroy asks for confirmation" style="width:72%" loading="lazy"></a>
+
+*Terraform shows how many objects it will delete, and asks you to confirm.*
+
 Type `yes`. At the end, you should see `Destroy complete!`.
 
 **4. Look one last time** in the AWS console, in `us-east-1`: **EKS** shows no cluster, and in **EC2** the machines are `Terminated` and no volume from this lab is left.
@@ -593,6 +655,12 @@ The first two problems are real ones from my lab.
 | The website does not answer | Port 30080 is closed, or the browser uses `https://` | Check rule 3 in `lab-extras.tf`, and use `http://` |
 | `terraform: command not found` | CloudShell was closed and opened again | Run the three lines at the end of step 2.3 |
 | `not authorized to perform: iam:DeletePolicy` in the KodeKloud playground | The playground forbids this action | Nothing to do: the playground is deleted when its time is over |
+
+This is what the second problem looks like in the terminal:
+
+<a class="shot" href="images/21-auth-error.jpg"><img src="images/21-auth-error.jpg" alt="Error: the authentication mode must be API or API_AND_CONFIG_MAP" style="width:100%" loading="lazy"></a>
+
+*The end of the message gives the solution.*
 
 For any other pod problem, use these three commands in this order:
 
