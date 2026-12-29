@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Inter,'Segoe UI',Arial,sans-serif">
+<defs><marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6fae"/></marker><marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b8a4b"/></marker><marker id="orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d9730d"/></marker><marker id="purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7a3fc4"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="36" font-size="25" font-weight="700" fill="#17365d">The journey of one vote</text>
+<text x="20" y="62" font-size="15" fill="#5b6b7b">Follow the numbers from 1 to 5.</text>
+<rect x="200" y="85" width="980" height="400" rx="10" fill="#f7faff" stroke="#1f6fae" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="218" y="112" font-size="17" font-weight="700" fill="#1f6fae">Namespace "vote"</text>
+<rect x="20" y="150" width="130" height="95" rx="10" fill="#eef4fa" stroke="#1f6fae" stroke-width="2"/>
+<text x="85" y="178" font-size="17" font-weight="700" fill="#1f6fae" text-anchor="middle">Visitor</text>
+<text x="85" y="201" font-size="15" fill="#1d2630" text-anchor="middle">clicks on</text>
+<text x="85" y="223" font-size="15" fill="#1d2630" text-anchor="middle">Cats or Dogs</text>
+<rect x="280" y="150" width="240" height="95" rx="10" fill="#eef4fa" stroke="#1f6fae" stroke-width="2"/>
+<text x="400" y="178" font-size="17" font-weight="700" fill="#1f6fae" text-anchor="middle">vote x3</text>
+<text x="400" y="201" font-size="15" fill="#1d2630" text-anchor="middle">shows the web page</text>
+<text x="400" y="223" font-size="15" fill="#1d2630" text-anchor="middle">Service: NodePort 30080</text>
+<rect x="860" y="150" width="240" height="95" rx="10" fill="#fdeeec" stroke="#c0392b" stroke-width="2"/>
+<text x="980" y="178" font-size="17" font-weight="700" fill="#c0392b" text-anchor="middle">redis x1</text>
+<text x="980" y="201" font-size="15" fill="#1d2630" text-anchor="middle">short-term queue</text>
+<text x="980" y="223" font-size="15" fill="#1d2630" text-anchor="middle">Service: ClusterIP 6379</text>
+<rect x="570" y="350" width="240" height="95" rx="10" fill="#f5effc" stroke="#7a3fc4" stroke-width="2"/>
+<text x="690" y="378" font-size="17" font-weight="700" fill="#7a3fc4" text-anchor="middle">worker x1</text>
+<text x="690" y="401" font-size="15" fill="#1d2630" text-anchor="middle">moves the votes</text>
+<text x="690" y="423" font-size="15" fill="#1d2630" text-anchor="middle">no Service: nobody calls it</text>
+<rect x="920" y="350" width="220" height="95" rx="10" fill="#edf8f1" stroke="#1b8a4b" stroke-width="2"/>
+<text x="1030" y="378" font-size="17" font-weight="700" fill="#1b8a4b" text-anchor="middle">db x1</text>
+<text x="1030" y="401" font-size="15" fill="#1d2630" text-anchor="middle">PostgreSQL</text>
+<text x="1030" y="423" font-size="15" fill="#1d2630" text-anchor="middle">Service: ClusterIP 5432</text>
+<rect x="920" y="510" width="220" height="92" rx="10" fill="#f6fadf" stroke="#567300" stroke-width="2"/>
+<text x="1030" y="538" font-size="17" font-weight="700" fill="#567300" text-anchor="middle">EBS disk</text>
+<text x="1030" y="561" font-size="15" fill="#1d2630" text-anchor="middle">the votes survive</text>
+<text x="1030" y="583" font-size="15" fill="#1d2630" text-anchor="middle">if the pod restarts</text>
+<polyline points="150,197 278,197" fill="none" stroke="#1f6fae" stroke-width="3" marker-end="url(#blue)"/>
+<circle cx="230" cy="172" r="14" fill="#1f6fae"/>
+<text x="230" y="177.5" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<polyline points="520,197 858,197" fill="none" stroke="#1f6fae" stroke-width="3" marker-end="url(#blue)"/>
+<circle cx="690" cy="172" r="14" fill="#1f6fae"/>
+<text x="690" y="177.5" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<text x="690" y="222" font-size="14" fill="#1d2630" text-anchor="middle">puts the vote in the queue</text>
+<polyline points="690,350 690,290 980,290 980,247" fill="none" stroke="#7a3fc4" stroke-width="3" marker-end="url(#purple)"/>
+<circle cx="690" cy="290" r="14" fill="#7a3fc4"/>
+<text x="690" y="295.5" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="835" y="280" font-size="14" fill="#1d2630" text-anchor="middle">reads the queue</text>
+<polyline points="810,397 918,397" fill="none" stroke="#1b8a4b" stroke-width="3" marker-end="url(#green)"/>
+<circle cx="864" cy="372" r="14" fill="#1b8a4b"/>
+<text x="864" y="377.5" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="864" y="420" font-size="14" fill="#1d2630" text-anchor="middle">writes</text>
+<polyline points="1030,445 1030,508" fill="none" stroke="#1b8a4b" stroke-width="3" marker-end="url(#green)"/>
+<circle cx="1055" cy="467" r="14" fill="#1b8a4b"/>
+<text x="1055" y="472.5" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<rect x="20" y="515" width="840" height="80" rx="10" fill="#f8fafc" stroke="#5b6b7b" stroke-width="2"/>
+<text x="38" y="545" font-size="15" font-weight="700" fill="#1f6fae">NodePort: reachable from the Internet.</text>
+<text x="38" y="573" font-size="15" font-weight="700" fill="#1b8a4b">ClusterIP: reachable only from inside the cluster.</text>
+</svg>
